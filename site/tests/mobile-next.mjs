@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {deliverReport} from '../lib/delivery.ts';
+import {areaBox,newIds,revision} from '../lib/alert-state.ts';
+
+assert.equal(areaBox("44.8451,41.61,44.8491,41.7"),"44.845,41.61,44.85,41.7");
+for(const b of ["","a,2,3,4","44,41,46,42","45,42,44,41"])assert.equal(areaBox(b),"");
+assert.deepEqual(newIds(undefined,["old"]),[]);
+assert.deepEqual(newIds(["a","b"],["b","a","c"]),["c"]);
+const r={id:"a",status:"Open",moderation:"Pending",updated:"2026-01-01"};
+for(const change of [{status:"Resolved"},{moderation:"Published"},{verification:"Verified"}])assert.notEqual(revision(r),revision({...r,...change}));
+let count=0;
+const fail=async()=>{count++;throw new TypeError("network")};
+await assert.rejects(deliverReport(fail,()=>true,()=>true,async()=>{}));
+assert.equal(count,3);
+let valid=true;
+await assert.rejects(deliverReport(fail,()=>true,()=>valid,async()=>{valid=false}));
+assert.equal(count,4);
+await assert.rejects(deliverReport(fail,()=>false,()=>true,async()=>{}));
+assert.equal(count,5);
+assert.equal(await deliverReport(async()=>count===5?fail():"ok",()=>true,()=>true,async()=>{}),"ok");
+console.log("Area, same-day updates, new arrivals and bounded retries passed.");

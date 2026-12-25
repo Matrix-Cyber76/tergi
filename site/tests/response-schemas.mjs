@@ -1,0 +1,8 @@
+import fs from 'node:fs';import vm from 'node:vm';import ts from 'typescript';import {createRequire} from 'node:module';import assert from 'node:assert/strict';
+const compiled={exports:{}};vm.runInNewContext(ts.transpile(fs.readFileSync('lib/response-schemas.ts','utf8'),{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}),{module:compiled,exports:compiled.exports,require:createRequire(import.meta.url)});
+const {contributionsSchema}=compiled.exports,id='12345678-1234-4234-8234-123456789abc',report={id,title:'Fixture',reference:'GE-TEST',status:'Reported',moderation:'Published',verification:'Unverified',mine:true,recovery_hash:'SECRET',owner:'PRIVATE'};
+const response={reports:[report],supported:[],uploads:[],events:[],recoveryToken:'SECRET'};
+const parsed=contributionsSchema.parse(response);assert.ok(!/SECRET|PRIVATE|owner|recovery/.test(JSON.stringify(parsed)));
+for(const change of [{id:'invalid'},{mine:'true'},{title:'x'.repeat(301)},{clarificationCount:-1}])assert.equal(contributionsSchema.safeParse({...response,reports:[{...report,...change}]}).success,false);
+assert.equal(contributionsSchema.safeParse({...response,reports:Array(101).fill(report)}).success,false);assert.equal(contributionsSchema.safeParse({...response,uploads:[{id,report_id:'invalid',title:'Fixture',deleted_at:null}]}).success,false);
+assert.equal(contributionsSchema.parse({...response,reports:[{...report,reportType:'Suggestion',suggestionState:'Submitted'}]}).reports[0].reportType,'Suggestion');console.log('Passed bounded response schemas, private-field stripping and legacy optional fields.');

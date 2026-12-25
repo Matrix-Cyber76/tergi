@@ -1,0 +1,13 @@
+{
+ "name":"tergi-eu",
+ "private":true,
+ "license":"AGPL-3.0-only",
+ "type":"module",
+ "engines":{"node":">=24.12.0"},
+ "scripts":{
+   "build":"npm --prefix site run build",
+   "preview":"node preview.mjs",
+   "test":"node test.mjs",
+   "start":"node server.mjs"
+ }
+}

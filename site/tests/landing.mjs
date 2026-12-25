@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {createRequire} from 'node:module';
+import ts from 'typescript';
+
+const dir=path.resolve('outputs/landing-test-runtime');fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,'package.json'),'{"type":"commonjs"}');
+for(const name of ['landing-navigation','quotes','quote-selection'])fs.writeFileSync(path.join(dir,name+'.js'),ts.transpileModule(fs.readFileSync('lib/'+name+'.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText);
+const require=createRequire(import.meta.url),{legacyMapTarget,safeMapReturn,occupationHistoryHref}=require(path.join(dir,'landing-navigation.js')),{quotes}=require(path.join(dir,'quotes.js'));
+let checks=0;const equal=(a,b)=>{assert.deepEqual(a,b);checks++};
+equal(legacyMapTarget('https://example.org/'),null);
+equal(legacyMapTarget('https://example.org/?lang=en'),null);
+for(const lang of ['ka','en']){
+ const history=occupationHistoryHref(lang);
+ equal(legacyMapTarget('https://example.org'+history),null);
+ const url=new URL(history,'https://example.org');
+ equal(url.pathname,'/');equal(url.searchParams.get('lang'),lang);
+ equal([...url.searchParams.keys()],['history','lang']);
+ equal(url.hash,'#occupation-history');
+}
+equal(occupationHistoryHref('en#recover=secret'),occupationHistoryHref('ka'));
+equal(legacyMapTarget('https://example.org/?report=abc#recover=abc.secret'),'/map?report=abc#recover=abc.secret');
+equal(legacyMapTarget('https://example.org/#recover=abc.secret'),'/map#recover=abc.secret');
+equal(legacyMapTarget('https://example.org/?new=1'),'/map?new=1');
+equal(legacyMapTarget('https://example.org/?bbox=1,2,3,4&view=list'),'/map?bbox=1,2,3,4&view=list');
+equal(safeMapReturn('https://evil.example/map?report=abc'),'/map');
+equal(safeMapReturn('//evil.example/map'),'/map');
+equal(safeMapReturn('/admin'),'/map');
+equal(safeMapReturn('/map?view=list&recover=secret&token=private#recover=secret'),'/map?view=list');
+equal(safeMapReturn('/map?new=1&help=1&bbox=1,2,3,4'),'/map?bbox=1%2C2%2C3%2C4');
+equal(safeMapReturn('/map?from=2026-11-01&to=2026-11-25&repeated=1&longstanding=1&recover=secret'),'/map?from=2026-11-01&to=2026-11-25&repeated=1&longstanding=1');
+equal(legacyMapTarget('https://example.org/?from=2026-11-01'),'/map?from=2026-11-01');
+equal(quotes.length,48);equal(new Set(quotes.map(q=>q.id)).size,48);
+equal(quotes.filter(q=>q.verified).length,48);equal(quotes.some(q=>/[—–]/.test(q.textKa)),false);
+const memory=new Map();globalThis.sessionStorage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v)};
+const modulePath=path.join(dir,'quote-selection.js');
+let selection=require(modulePath);
+equal(selection.chooseQuote([],null),null);
+equal(selection.chooseQuote([{...quotes[0],verified:false}],null),null);
+equal(selection.chooseQuote([quotes[0]],quotes[0].id).id,quotes[0].id);
+for(const q of quotes)equal(selection.chooseQuote(quotes,q.id,()=>0).id===q.id,false);
+equal(selection.chooseQuote(quotes,-1,()=>0).id,quotes[0].id);
+const first=selection.quoteForDocument();equal(selection.quoteForDocument().id,first.id);
+delete require.cache[require.resolve(modulePath)];selection=require(modulePath);const second=selection.quoteForDocument();equal(second.id===first.id,false);
+Object.defineProperty(globalThis,'sessionStorage',{configurable:true,get(){throw Error('storage denied')}});
+delete require.cache[require.resolve(modulePath)];selection=require(modulePath);equal(Boolean(selection.quoteForDocument()?.verified),true);
+console.log(JSON.stringify({passed:true,checks,quotes:quotes.length,scope:'Actual compiled route and quote modules: legacy links, recovery preservation, safe view state and per-document quote selection.'},null,2));

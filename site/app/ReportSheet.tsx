@@ -1,0 +1,8 @@
+"use client";
+import {displayReportStatus} from "../lib/catalog";
+import {Share2,FileText,X,CheckCircle2,MapPin} from "lucide-react";
+import type {Report} from "../lib/catalog";
+import {reportStatusStyle} from "../lib/catalog";
+import {formatReportDate} from "../lib/explore";
+import ReportPhoto from "./ReportPhoto";
+export default function ReportSheet({report:r,t,lang,onExpand,onClose,onLocate}:{report:Report;t:(s:string)=>string;lang:string;onExpand:()=>void;onClose:()=>void;onLocate:()=>void}){return <section className="report-peek" aria-label={t("Selected report")}><span className="sheet-grip" aria-hidden="true"/><ReportPhoto key={r.photos[0]||r.id} id={r.photos[0]} alt={t("Report photo")}/><div className="peek-copy"><span className="status-pill" style={reportStatusStyle(r)}>{r.status==="Resolved"&&<CheckCircle2 size={14}/>} {t(displayReportStatus(r))}</span><h2>{r.title}</h2><button className="peek-location" onClick={onLocate} title={t("Focus on this location")} aria-label={t("Focus on this location")+": "+r.place}><MapPin size={15}/>{r.place}</button><time dateTime={r.created?.slice(0,10)}>{formatReportDate(r.created,lang)}</time><div className="peek-actions"><button className="primary peek-open" aria-haspopup="dialog" onClick={onExpand}><FileText size={17}/>{lang==="ka"?"ვრცლად":"More details"}</button>{r.moderation==="Published"&&typeof navigator!=="undefined"&&!!navigator.share&&<button className="icon-button" aria-label={t("Share")} onClick={()=>void navigator.share({title:r.title,url:location.origin+"/map?report="+encodeURIComponent(r.id)+"&lang="+lang}).catch(()=>{})}><Share2 size={18}/></button>}<button className="icon-button" aria-label={t("Close selected report")} onClick={onClose}><X size={19}/></button></div></div></section>}

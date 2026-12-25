@@ -1,0 +1,9 @@
+import fs from 'node:fs';import path from 'node:path';import {DatabaseSync} from 'node:sqlite';import {createHash,randomUUID} from 'node:crypto';import assert from 'node:assert/strict';import {verifyRestore} from '../scripts/verify-restore.mjs';
+const dir=path.resolve('outputs/restore-unit-'+randomUUID());fs.mkdirSync(dir,{recursive:true});const db=new DatabaseSync(':memory:');for(const file of fs.readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())db.exec(fs.readFileSync('drizzle/'+file,'utf8'));
+const id=randomUUID(),photo=randomUUID(),bytes=Buffer.from('synthetic checksum fixture, not a photograph');
+db.prepare('INSERT INTO reports(id,title,description,category,place,lat,lng,owner,created) VALUES(?,?,?,?,?,?,?,?,?)').run(id,'Fixture','Synthetic local data','Other','Test place',41.7,44.8,'fixture:restore','2026-11-26T00:00:00Z');
+const snapshot={format:'georgia-together-backup-v1',tables:{reports:[db.prepare('SELECT * FROM reports').get()]},photos:[{id:photo,sha:createHash('sha256').update(bytes).digest('hex')}]};db.close();fs.writeFileSync(path.join(dir,photo),bytes);assert.equal(verifyRestore(snapshot,dir).reports,1);
+assert.throws(()=>verifyRestore({...snapshot,format:'unknown'},dir));assert.throws(()=>verifyRestore({...snapshot,photos:[{...snapshot.photos[0],sha:'bad'}]},dir));
+assert.throws(()=>verifyRestore({...snapshot,tables:{reports:[{...snapshot.tables.reports[0],unknown_column:'no'}]}},dir));
+const orphan={id:randomUUID(),report_id:randomUUID(),kind:'Submitted',actor:'fixture',role:'Reporter',note:'Fixture',data:null,created:'2026-11-26T00:00:00Z'};assert.throws(()=>verifyRestore({...snapshot,tables:{...snapshot.tables,report_events:[orphan]}},dir));
+console.log('Passed actual restore, corrupt media, unknown format/columns and orphaned related-record rejection.');

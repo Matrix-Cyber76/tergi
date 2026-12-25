@@ -1,0 +1,17 @@
+{
+  "reviewedAt": "2026-11-26",
+  "files": {
+    "lib/geo/country.json": "b857bb90bda7b3bfac2a553f033a940bec368c28f20625a1d583b7ec480a0a5b",
+    "lib/geo/reporting-area.json": "1a19a9d1aa14fb1a23dad7923c1188e9a44b3ce7fa6e93b09e39c64b390aae01",
+    "lib/geo/territorial-sea.json": "28db7c71545f071388cd2d23eb08350b8799324de4662de745684b3ea6dc4f50",
+    "lib/geo/display-line-source.json": "192feeb40f560257ee323fb19b95b1a09372551e797b3ebde3ce5adc60de8d3e",
+    "lib/geo/ocha-metadata.json": "0677852f075c3ea93071f83fbe6e6c32b010c34e161702b14991897b8256e6db",
+    "lib/geo/marine-provenance.json": "73391145561c0b981c17a0a623c199c2978a7bd0c3694bc2eeb02aaa3ffdc1cf",
+    "lib/map-provider-snapshot.json": "fdb33a3ae7e8ce1e841ae71a7dad2c0e48271701dbc9b312d916e3d182465e98",
+    "lib/map-style.ts": "bb9be7f403b498593130e8c1d80c9be8dc51a9b99d6d108d5cd0633f2f3cc22c",
+    "lib/geo/ATTRIBUTION.md": "4d45212cbef02c93572ea4b0db76569c89d03b2bbf016c86384f261387b88f5f"
+  },
+  "occupationStyleSha256": "a915ed49ba4549967d3e7960687f462435f55fe92cd716fed3b79d8062d83e1f",
+  "fingerprintEncoding": "UTF-8 with LF line endings",
+  "normalizationNote": "Attribution fingerprint reconciled with the identical approved Git blob at a26acbdd8a1d318c0437aa515363153c19999c02. No source, geometry, attribution text or occupation style changed."
+}

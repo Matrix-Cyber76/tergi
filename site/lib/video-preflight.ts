@@ -1,0 +1,16 @@
+import {VIDEO_LIMITS} from './video-limits';
+// Reject excessive parser work before handing bounded local bytes to the demuxer.
+export function preflightVideo(bytes:Uint8Array){
+ if(bytes.length<64||bytes.length>VIDEO_LIMITS.bytes)throw Error('Invalid video size');
+ const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);let nodes=0,tracks=0,blocks=0;
+ const count=()=>{if(++nodes>8192)throw Error('Video structure too complex')};
+ if(view.getUint32(0)===0x1a45dfa3){
+  const masters=new Set([0x1a45dfa3,0x18538067,0x1549a966,0x1654ae6b,0xae,0xe0,0xe1,0x1f43b675,0xa0,0x114d9b74,0x4dbb,0x1c53bb6b,0xbb,0xb7]);
+  const vint=(at:number,id:boolean)=>{let n=1,mask=128;while(n<=8&&!(bytes[at]&mask)){n++;mask>>=1}if(n>8||at+n>bytes.length||id&&n>4)throw Error('Invalid EBML');let value=id?bytes[at]:bytes[at]&(mask-1),unknown=!id&&value===mask-1;for(let i=1;i<n;i++){value=value*256+bytes[at+i];unknown=unknown&&bytes[at+i]===255}if(!Number.isSafeInteger(value)&&!unknown)throw Error('EBML overflow');return {n,value,unknown}};
+  function walk(start:number,end:number,depth:number,unknownCluster=false):number{if(depth>10)throw Error('Video nesting');for(let p=start;p<end;){const begin=p;count();const id=vint(p,true);if(unknownCluster&&[0x1f43b675,0x1c53bb6b,0x1549a966,0x1654ae6b,0x114d9b74].includes(id.value))return begin;p+=id.n;const size=vint(p,false);p+=size.n;const finish=size.unknown?end:p+size.value;if(finish>end||finish<p||size.unknown&&![0x18538067,0x1f43b675].includes(id.value))throw Error('Invalid EBML bounds');if(id.value===0xae&&++tracks>2)throw Error('Too many tracks');if([0xa3,0xa1].includes(id.value)&&(++blocks>4096||finish-p>VIDEO_LIMITS.packetBytes))throw Error('Too many packets');if(id.value===0x6d80)throw Error('Encoded or encrypted tracks are not accepted');if(id.value===0x63a2&&finish-p>4096)throw Error('Codec configuration too large');if(masters.has(id.value)){const consumed=walk(p,finish,depth+1,id.value===0x1f43b675&&size.unknown);if(size.unknown){p=consumed;continue}}p=finish}return end}
+  walk(0,bytes.length,0);return 'webm' as const;
+ }
+ const containers=new Set(['moov','trak','mdia','minf','stbl','mvex','moof','traf','edts']);
+ function walk(start:number,end:number,depth:number){if(depth>10)throw Error('Video nesting');for(let p=start;p<end;){count();if(end-p<8)throw Error('Invalid MP4');let size=view.getUint32(p),header=8;const type=String.fromCharCode(...bytes.subarray(p+4,p+8));if(size===1){if(end-p<16)throw Error('Invalid MP4');const big=view.getBigUint64(p+8);if(big>BigInt(bytes.length))throw Error('MP4 overflow');size=Number(big);header=16}else if(size===0)size=end-p;if(size<header||p+size>end)throw Error('Invalid MP4 bounds');const data=p+header;if(type==='trak'&&++tracks>2)throw Error('Too many tracks');const offset=type==='stsz'?8:4;if(['stsz','stts','ctts','stsc','stco','co64','stss','trun'].includes(type)&&(size<header+offset+4||view.getUint32(data+offset)>8192))throw Error('MP4 table too large');if(type==='stsd'&&(size>65536||size<header+8||view.getUint32(data+4)>2))throw Error('Invalid codec table');if(containers.has(type))walk(data,p+size,depth+1);p+=size}}
+ if(String.fromCharCode(...bytes.subarray(4,8))!=='ftyp')throw Error('Unsupported video container');walk(0,bytes.length,0);return 'mp4' as const;
+}

@@ -1,0 +1,58 @@
+[
+  {
+    "family": "DM Sans",
+    "subset": "latin-ext",
+    "file": "dm-sans-latin-ext.woff2",
+    "source": "https://fonts.gstatic.com/s/dmsans/v17/rP2Yp2ywxg089UriI5-g4vlH9VoD8Cmcqbu6-K6h9Q.woff2",
+    "bytes": 18228,
+    "sha256": "a5d38fe99f930275684999b462c7123faa063d9e44e73b4b241723d884aa0f49"
+  },
+  {
+    "family": "DM Sans",
+    "subset": "latin",
+    "file": "dm-sans-latin.woff2",
+    "source": "https://fonts.gstatic.com/s/dmsans/v17/rP2Yp2ywxg089UriI5-g4vlH9VoD8Cmcqbu0-K4.woff2",
+    "bytes": 36932,
+    "sha256": "9fea608a947e67020c33cad9a6fe3d60c54119dfb8cff87768a8117a15ed7543"
+  },
+  {
+    "family": "Manrope",
+    "subset": "latin-ext",
+    "file": "manrope-latin-ext.woff2",
+    "source": "https://fonts.gstatic.com/s/manrope/v23/xn7gYHE41ni1AdIRggmxSuXd.woff2",
+    "bytes": 15160,
+    "sha256": "2f7335119075b2079f1d882530bbc18728461612bf90743203d73a74a48f4d9b"
+  },
+  {
+    "family": "Manrope",
+    "subset": "latin",
+    "file": "manrope-latin.woff2",
+    "source": "https://fonts.gstatic.com/s/manrope/v23/xn7gYHE41ni1AdIRggexSg.woff2",
+    "bytes": 24532,
+    "sha256": "8c2def024c1bf31aacf3624ae3c4d701269b4ec3dc765c04830839f0d36b2d9e"
+  },
+  {
+    "family": "Noto Sans Georgian",
+    "subset": "georgian",
+    "file": "noto-sans-georgian-georgian.woff2",
+    "source": "https://fonts.gstatic.com/s/notosansgeorgian/v49/PlIVFke5O6RzLfvNNVSitxkr76PRHBC4Ytyq-Gof7PUs4S7zcGyUkdjo.woff2",
+    "bytes": 41628,
+    "sha256": "3fc0dec93921c7b8032a09d7ae93856c4bf6391c135dc80b61fd24c9ea1ab449"
+  },
+  {
+    "family": "Noto Sans Georgian",
+    "subset": "latin-ext",
+    "file": "noto-sans-georgian-latin-ext.woff2",
+    "source": "https://fonts.gstatic.com/s/notosansgeorgian/v49/PlIVFke5O6RzLfvNNVSitxkr76PRHBC4Ytyq-Gof7PUs4S7zcH2Ukdjo.woff2",
+    "bytes": 13624,
+    "sha256": "cf65951efa1e3e85dcf4be4fe400543633372c1fdf62f20a7ab1b4333d849f14"
+  },
+  {
+    "family": "Noto Sans Georgian",
+    "subset": "latin",
+    "file": "noto-sans-georgian-latin.woff2",
+    "source": "https://fonts.gstatic.com/s/notosansgeorgian/v49/PlIVFke5O6RzLfvNNVSitxkr76PRHBC4Ytyq-Gof7PUs4S7zcHOUkQ.woff2",
+    "bytes": 24932,
+    "sha256": "eb8ee9bbda6bd81fe3d4cbb772b1c159ce699e63ba59730932b6635367d089a7"
+  }
+]

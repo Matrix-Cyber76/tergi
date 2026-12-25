@@ -1,0 +1,30 @@
+{
+  "captured": "2026-12-06",
+  "previousErrors": 120,
+  "errors": 117,
+  "diagnostics": {
+    "app/CleanupDialog.tsx|@typescript-eslint/no-explicit-any|Unexpected any. Specify a different type.|d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd": 1,
+    "app/CommunityMap.tsx|@typescript-eslint/no-explicit-any|Unexpected any. Specify a different type.|d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd": 18,
+    "app/CommunityMap.tsx|react-hooks/refs|Error: Cannot access refs during render|e3188f839bc650734cd83343dea6452eea4ef480c8a6070b4f0519250c07e770": 1,
+    "app/CommunityMap.tsx|react-hooks/set-state-in-effect|Error: Calling setState synchronously within an effect can trigger cascading renders|88c9638286f2e6b5717212e6e0fcb3b9af98514daec56e418fa4d9db2bf9fd74": 1,
+    "app/LiveCamera.tsx|react-hooks/set-state-in-effect|Error: Calling setState synchronously within an effect can trigger cascading renders|bc8600ef3b137701b71c1dd2a33babaff4a167218026604aea1b3abc4bbc9817": 1,
+    "app/MapExplorer.tsx|@next/next/no-html-link-for-pages|Do not use an `<a>` element to navigate to `/`. Use `<Link />` from `next/link` instead. See: https://nextjs.org/docs/messages/no-html-link-for-pages|9f805d96bc454423ce7749c488d3896edc30060d7f139104e6a8ffa5860e3c44": 1,
+    "app/PlaceSearch.tsx|@typescript-eslint/no-explicit-any|Unexpected any. Specify a different type.|d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd": 2,
+    "app/QuoteBlock.tsx|react-hooks/set-state-in-effect|Error: Calling setState synchronously within an effect can trigger cascading renders|f614fd46f7ae060e1bf412b328f62166218f1ab8d7f2e7e4b0698908ade55859": 1,
+    "app/ReportDetails.tsx|@typescript-eslint/no-explicit-any|Unexpected any. Specify a different type.|d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd": 8,
+    "app/ReportWizard.tsx|react-hooks/set-state-in-effect|Error: Calling setState synchronously within an effect can trigger cascading renders|55593b39aef191568e28ee9097a5ba7e93075648185d85776288cf9e8e49f1b7": 1,
+    "app/api/photos/[id]/route.ts|@typescript-eslint/no-explicit-any|Unexpected any. Specify a different type.|d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd": 1,
+    "app/page.tsx|react-hooks/set-state-in-effect|Error: Calling setState synchronously within an effect can trigger cascading renders|c337b014486e2c99dfc5b11d0e1386d5ff0a97fa2bc33b39e18eaf426cc8ebb0": 1,
+    "lib/api.ts|@typescript-eslint/no-explicit-any|Unexpected any. Specify a different type.|d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd": 14,
+    "lib/backups.ts|@typescript-eslint/no-explicit-any|Unexpected any. Specify a different type.|d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd": 6,
+    "lib/browser-store.ts|@typescript-eslint/no-explicit-any|Unexpected any. Specify a different type.|d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd": 1,
+    "lib/catalog.ts|@typescript-eslint/no-explicit-any|Unexpected any. Specify a different type.|d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd": 4,
+    "lib/community.ts|@typescript-eslint/no-explicit-any|Unexpected any. Specify a different type.|d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd": 14,
+    "lib/geo/country.ts|@typescript-eslint/no-explicit-any|Unexpected any. Specify a different type.|d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd": 1,
+    "lib/privacy.ts|@typescript-eslint/no-explicit-any|Unexpected any. Specify a different type.|d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd": 3,
+    "lib/retention.ts|@typescript-eslint/no-explicit-any|Unexpected any. Specify a different type.|d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd": 4,
+    "lib/server.ts|@typescript-eslint/no-explicit-any|Unexpected any. Specify a different type.|d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd": 31,
+    "lib/use-language.ts|react-hooks/set-state-in-effect|Error: Calling setState synchronously within an effect can trigger cascading renders|a67cca9f008cfe20f4715d94078bebb01067bc1e24c39ff8018c5d996842f323": 1,
+    "tests/quotes-language.mjs|react/display-name|Component definition is missing display name|9132886eee79894977502a0ea7e1a9b2059d7500e4991278ca727fbe6eace061": 1
+  }
+}

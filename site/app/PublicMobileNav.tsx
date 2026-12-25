@@ -1,0 +1,9 @@
+"use client";
+import Link from 'next/link';
+import {useState} from 'react';
+import {Map as MapIcon,List,Plus,Menu,X} from 'lucide-react';
+import {useModal} from '../lib/use-modal';
+export default function PublicMobileNav({lang,t,active,onMap,onReport,onFollowing}:{lang:string;t:(s:string)=>string;active?:'map'|'mine';onMap?:()=>void;onReport?:()=>void;onFollowing?:()=>void}){
+ const [open,setOpen]=useState(false),modal=useModal(open,()=>setOpen(false));const ka=lang==='ka';
+ return <><nav className="mobile-bottom-nav" aria-label={t('Main navigation')}>{onMap?<button aria-current={active==='map'?'page':undefined} onClick={onMap}><MapIcon size={21}/>{t('Map')}</button>:<Link href="/map"><MapIcon size={21}/>{t('Map')}</Link>}<Link href="/contributions" aria-current={active==='mine'?'page':undefined}><List size={21}/><span aria-label={ka?'ჩემი ჩანაწერები':'My records'}>{ka?'ჩემი':'My records'}</span></Link>{onReport?<button className="bottom-report" onClick={onReport}><Plus size={23}/>{t('Report')}</button>:<Link className="bottom-report" href="/map?new=1"><Plus size={23}/>{t('Report')}</Link>}<button aria-expanded={open} onClick={()=>setOpen(true)}><Menu size={21}/>{ka?'მეტი':'More'}</button></nav>{open&&<div className="modal-backdrop"><section ref={modal} className="information-card more-menu" role="dialog" aria-modal="true" aria-labelledby="more-title"><button className="icon-button close" aria-label={t('Close')} onClick={()=>setOpen(false)}><X/></button><h2 id="more-title">{ka?'მეტი':'More'}</h2><nav><Link href="/">{t('Home')}</Link><Link href="/rules">{ka?'წესები და ინფორმაცია':'Rules and information'}</Link><Link href="/?about=1">{ka?'ჩვენ შესახებ':'About us'}</Link><a href="/rules#contact">{ka?'მოგვწერე':'Contact us'}</a><a href="/admin">{ka?'მოდერატორის შესვლა':'Moderator sign-in'}</a>{onFollowing&&<button onClick={()=>{setOpen(false);onFollowing()}}>{t('Following')}</button>}</nav></section></div>}</>;
+}

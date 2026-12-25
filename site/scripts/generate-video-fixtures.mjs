@@ -1,0 +1,7 @@
+import fs from 'node:fs';import path from 'node:path';import {execFileSync} from 'node:child_process';import ffmpeg from 'ffmpeg-static';
+const dir=path.resolve('tests/fixtures/video');fs.mkdirSync(dir,{recursive:true});
+for(const [name,width,height,seconds,audio,webm] of [['hd.mp4',1280,720,1,true,false],['hd.webm',1280,720,1,true,true],['portrait.mp4',720,1280,1,false,false],['too-long.mp4',1280,720,16,false,false],['too-small.mp4',640,360,1,false,false]]){
+ const args=['-y','-hide_banner','-loglevel','error','-f','lavfi','-i',`color=c=0x245c46:s=${width}x${height}:r=30`];if(audio)args.push('-f','lavfi','-i','sine=frequency=523:sample_rate=48000');args.push('-t',String(seconds),'-c:v',webm?'libvpx':'libx264');if(webm)args.push('-deadline','realtime','-cpu-used','8','-b:v','400k');else args.push('-preset','ultrafast','-profile:v','baseline','-pix_fmt','yuv420p','-bf','0','-g','30');if(audio)args.push('-c:a',webm?'libopus':'aac','-b:a','96k','-ac','1');if(!webm)args.push('-movflags','+faststart');args.push('-metadata','title=PRIVATE-VIDEO-GPS-SECRET','-metadata','comment=SYNTHETIC FIXTURE ONLY',path.join(dir,name));execFileSync(ffmpeg,args,{stdio:'inherit',windowsHide:true});console.log(name,fs.statSync(path.join(dir,name)).size);
+}
+
+execFileSync(ffmpeg,["-y","-v","error","-display_rotation:v:0","90","-i",path.join(dir,"hd.mp4"),"-c","copy",path.join(dir,"rotated.mp4")],{windowsHide:true});

@@ -1,0 +1,4 @@
+"use client";
+import InstallApp from "./InstallApp";
+import {useEffect,useState} from 'react';
+export default function SitePreferences({lang}:{lang:string}){const [show,setShow]=useState(true);useEffect(()=>{const sync=()=>{try{setShow(localStorage.getItem('tergi-hide-quotes')!=='true')}catch{}};const timer=setTimeout(sync,0);window.addEventListener('storage',sync);return()=>{clearTimeout(timer);window.removeEventListener('storage',sync)}},[]);return <fieldset className="site-preferences"><legend>{lang==='ka'?'გვერდის პარამეტრები':'Page preferences'}</legend><label><input type="checkbox" checked={show} onChange={e=>{setShow(e.target.checked);try{localStorage.setItem('tergi-hide-quotes',String(!e.target.checked))}catch{}}}/>{lang==='ka'?'ციტატების ჩვენება':'Show quotations'}</label><InstallApp lang={lang}/></fieldset>}

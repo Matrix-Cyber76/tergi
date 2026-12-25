@@ -1,0 +1,15 @@
+import {localTestURL} from "./local-only.mjs";
+import {randomUUID} from "node:crypto";
+import assert from 'node:assert/strict';import {localSQL} from './local-db.mjs';
+const base=localTestURL(5173);const login=await fetch(base+'/signin-with-tergi?return_to=/',{redirect:'manual'}),cookie=login.headers.getSetCookie().map(c=>c.split(';')[0]).join('; ');
+const call=async(path,body,identity=cookie)=>{const r=await fetch(base+'/api/v2/'+path,{method:'POST',headers:{Origin:base,'Content-Type':'application/json',Cookie:identity},body:JSON.stringify(body)});return {status:r.status,data:await r.json()}};
+const view=async(id)=>{const r=await fetch(base+'/api/v2/admin/review?key=report:'+id,{headers:{Cookie:cookie}});assert.equal(r.status,200);return r.json()};
+const p=localSQL("SELECT p.id,p.report_id,p.uploaded_by,r.owner FROM report_photos p INNER JOIN reports r ON r.id=p.report_id WHERE p.purpose='Case' AND p.uploaded_by LIKE 'visitor:%' AND p.uploaded_by<>r.owner AND r.moderation='Published' LIMIT 1")[0];assert.ok(p);
+const review=await view(p.report_id);assert.equal((await call('admin/moderate',{id:p.report_id,itemKey:'report:'+p.report_id,expectedRevision:review.report.revision,requestId:randomUUID(),reason:'Decision corrected',action:'photo-show',photoId:p.id,note:'Local test ensures private case media cannot be exposed.'})).status,404);
+assert.equal((await fetch(base+'/api/photos/'+p.id)).status,404);
+const reportCookie='georgia-visitor='+p.owner.replace('visitor:','');assert.equal((await call('action',{id:p.report_id,action:'delete-photo',photoId:p.id,confirmed:true},reportCookie)).status,403);
+const uploaderCookie='georgia-visitor='+p.uploaded_by.slice(8);assert.equal((await call('action',{id:p.report_id,action:'delete-photo',photoId:p.id,confirmed:true},uploaderCookie)).status,200);
+assert.equal((await call('action',{id:p.report_id,action:'restore-photo',photoId:p.id,confirmed:true},uploaderCookie)).status,200);
+assert.equal((await fetch(base+'/api/photos/'+p.id)).status,404);
+const search=await call('search',{q:'Rustaveli Tbilisi',lang:'ka'},'');assert.equal(search.status,200);assert.ok(search.data.results.length);assert.equal((await fetch(base+'/api/v2/search?q=private')).status,404);
+console.log(JSON.stringify({passed:true,checks:8,privateCaseEvidenceProtected:true,actualPhotoUploaderOnly:true,searchUsesPost:true},null,2));

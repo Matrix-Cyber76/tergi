@@ -1,0 +1,21 @@
+[Unit]
+Description=Tergi community map
+After=network-online.target
+[Service]
+User=tergi
+Group=tergi
+WorkingDirectory=/opt/tergi
+Environment=TERGI_DATA=/var/lib/tergi
+Environment=TERGI_ORIGIN=https://tergi.org
+EnvironmentFile=/etc/tergi.conf
+ExecStart=/usr/bin/node server.mjs
+Restart=on-failure
+StateDirectory=tergi
+StateDirectoryMode=0700
+UMask=0077
+PrivateTmp=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+[Install]
+WantedBy=multi-user.target

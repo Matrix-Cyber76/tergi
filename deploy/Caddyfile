@@ -1,0 +1,11 @@
+tergi.org {
+    request_body {
+        max_size 32MB
+    }
+    reverse_proxy 127.0.0.1:5317 {
+        header_up X-Tergi-IP {remote_host}
+    }
+}
+www.tergi.org {
+    redir https://tergi.org{uri} permanent
+}

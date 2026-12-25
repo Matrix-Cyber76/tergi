@@ -1,0 +1,128 @@
+{
+  "downloaded": "2026-11-21",
+  "inference": "local browser memory only",
+  "license": "Apache-2.0; preserve bundled notices",
+  "files": [
+    {
+      "name": "tf.min.js",
+      "source": "https://unpkg.com/@tensorflow/tfjs@4.22.0/dist/tf.min.js",
+      "bytes": 1469843,
+      "sha256": "300dfae273d20b4046f46a06d735688f03675a807561e9bcb5f664eb2f3d2831"
+    },
+    {
+      "name": "face-detection.min.js",
+      "source": "https://unpkg.com/@tensorflow-models/face-detection@1.0.3/dist/face-detection.min.js",
+      "bytes": 17930,
+      "sha256": "fd4d7802308ce764cfb9c5702885fff681537fe6b3f478de7babf12834d6d49f"
+    },
+    {
+      "name": "face-model/model.json",
+      "source": "https://tfhub.dev/mediapipe/tfjs-model/face_detection/full/1/model.json?tfjs-format=file",
+      "bytes": 196835,
+      "sha256": "23efcb74f315004e28ae19c19f08cb2cc35837dd6b5f1f18462b54384bec5448"
+    },
+    {
+      "name": "face-model/group1-shard1of1.bin",
+      "source": "https://tfhub.dev/mediapipe/tfjs-model/face_detection/full/1/group1-shard1of1.bin?tfjs-format=file",
+      "bytes": 1026192,
+      "sha256": "5c3f885a2fd36cb36a6e8bf96a902d9702d486dc76454536e7c15ba73c4e5b42"
+    },
+    {
+      "name": "tesseract.min.js",
+      "source": "https://unpkg.com/tesseract.js@6.0.1/dist/tesseract.min.js",
+      "bytes": 62961,
+      "sha256": "10fff78484067759c43028a02a72d76d0b90eb17302bb23b58a9ec5410bc928b"
+    },
+    {
+      "name": "worker.min.js",
+      "source": "https://unpkg.com/tesseract.js@6.0.1/dist/worker.min.js",
+      "bytes": 111162,
+      "sha256": "38645599043239c0eb6db08a6504a92dcdc292200535f3e9339cd77c4443b842"
+    },
+    {
+      "name": "lang/eng.traineddata.gz",
+      "source": "https://unpkg.com/@tesseract.js-data/eng@1.0.0/4.0.0_best_int/eng.traineddata.gz",
+      "bytes": 2952873,
+      "sha256": "45b4cb346724ac1774f1c36f42f182b887bcdb28ebe63e6fff90ac41f3fcff91"
+    },
+    {
+      "name": "lang/kat.traineddata.gz",
+      "source": "https://unpkg.com/@tesseract.js-data/kat@1.0.0/4.0.0_best_int/kat.traineddata.gz",
+      "bytes": 1088063,
+      "sha256": "74505e238b208fc30471654b9f694bda08e521cdc7c8a5e0846d1340ed585899"
+    },
+    {
+      "name": "LICENSE-tensorflow.txt",
+      "source": "https://raw.githubusercontent.com/tensorflow/tfjs/master/LICENSE",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "name": "LICENSE-face-detection.txt",
+      "source": "https://raw.githubusercontent.com/tensorflow/tfjs-models/master/LICENSE",
+      "bytes": 11357,
+      "sha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd"
+    },
+    {
+      "name": "LICENSE-tesseract.txt",
+      "source": "https://raw.githubusercontent.com/naptha/tesseract.js/v6.0.1/LICENSE.md",
+      "bytes": 11357,
+      "sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
+    },
+    {
+      "name": "LICENSE-tesseract-core.txt",
+      "source": "https://unpkg.com/tesseract.js-core@6.0.0/LICENSE",
+      "bytes": 11358,
+      "sha256": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08"
+    },
+    {
+      "name": "LICENSE-tessdata.txt",
+      "source": "https://raw.githubusercontent.com/naptha/tessdata/gh-pages/LICENSE",
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "name": "face-model/LICENSE-mediapipe.txt",
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/master/LICENSE",
+      "bytes": 12331,
+      "sha256": "8707eef0533987efc5b155d64761eeb6e20793f50b9bd1a68dad1cf4719d0ed8"
+    },
+    {
+      "name": "tesseract.min.js.LICENSE.txt",
+      "source": "https://unpkg.com/tesseract.js@6.0.1/dist/tesseract.min.js.LICENSE.txt",
+      "bytes": 149,
+      "sha256": "cdf963ced7d25a0f98901a547647b4d6e2dbe0197fd78c87a059a87b0e542fe2"
+    },
+    {
+      "name": "worker.min.js.LICENSE.txt",
+      "source": "https://unpkg.com/tesseract.js@6.0.1/dist/worker.min.js.LICENSE.txt",
+      "bytes": 466,
+      "sha256": "45f54171aeaa1d10c0c1a66f374b7bba1f02472b1487fbe892eec04f840002ac"
+    },
+    {
+      "name": "ocr-core/tesseract-core.wasm.js",
+      "source": "https://unpkg.com/tesseract.js-core@6.0.0/tesseract-core.wasm.js",
+      "bytes": 4750805,
+      "sha256": "e66872f6a76f5ad414d73d21512245df0de3060ad4871a97c47efceaab27b955"
+    },
+    {
+      "name": "ocr-core/tesseract-core-simd.wasm.js",
+      "source": "https://unpkg.com/tesseract.js-core@6.0.0/tesseract-core-simd.wasm.js",
+      "bytes": 4751193,
+      "sha256": "3b0678c47a8dea6abb931b214171c08b742a5b9a9fcbbb1a028a08d5de6e9d4c"
+    },
+    {
+      "name": "ocr-core/tesseract-core-lstm.wasm.js",
+      "source": "https://unpkg.com/tesseract.js-core@6.0.0/tesseract-core-lstm.wasm.js",
+      "bytes": 3954181,
+      "sha256": "775a35df6f2ae100e02609443e6bd5cafcd07983dd6175454ca4a432a7730687"
+    },
+    {
+      "name": "ocr-core/tesseract-core-simd-lstm.wasm.js",
+      "source": "https://unpkg.com/tesseract.js-core@6.0.0/tesseract-core-simd-lstm.wasm.js",
+      "bytes": 3954569,
+      "sha256": "9d7c43fb206dc9f48475228b46bf35f888fa9e6259da2e67d5a75c77049f2dc7"
+    }
+  ],
+  "totalBytes": 24406340
+}

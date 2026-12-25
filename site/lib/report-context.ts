@@ -1,0 +1,44 @@
+/** Shared public meaning and bounded, server-validated observation fields. */
+export const reportTypes=["Problem","Suggestion"] as const;
+export type ReportType=typeof reportTypes[number];
+export const suggestionStates=["Submitted","Being considered","Planned","Implemented","Not proceeding"] as const;
+export const circumstances=["After rain","During construction","After waste accumulates","Other circumstance"] as const;
+export const patterns=["Always","Only at night","Part of the day","Specific days","During rain or other conditions","Not sure"] as const;
+export const dayNames=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+export const locationFields=["side","access","landmark","direction","note"] as const;
+export const locationLabels:Record<typeof locationFields[number],string>={side:"Street side",access:"Entrance or access",landmark:"Nearby landmark",direction:"Direction of travel",note:"Additional location hint"};
+export type ObservationContext={circumstance?:string;circumstanceNote?:string;location?:Partial<Record<typeof locationFields[number],string>>;schedule?:{pattern:string;days?:number[];from?:string;to?:string;note?:string}};
+export type ReportSection={id:string;lat:number;lng:number;description:string;photoId:string|null;state:string;verification:string;evidence:string;deleted?:boolean};
+export type SectionDraft={lat:number;lng:number;description:string;photoIndex?:number|null};
+export const MAX_REPORT_SECTIONS=4;
+export const clarificationKinds=["Location","Description","Photo","Timing","Other specific information"] as const;
+export const otherClarificationQuestions=["Clarify which public facility is affected","Describe the publicly visible effect","Explain which public place the photo shows"] as const;
+export const clarificationTemplates:Record<string,{what:string;why:string;how:string}>={
+ Location:{what:"Clarify the public location",why:"To identify the correct side, entrance or landmark.",how:"Add a public landmark or access detail. Do not include a home or apartment number."},
+ Description:{what:"Describe the issue more clearly",why:"To understand what needs attention.",how:"Describe what you observed without naming or accusing people."},
+ Photo:{what:"Show the issue more clearly in a photo",why:"The existing evidence does not show the issue clearly enough.",how:"Take a fresh photo from a safe place using the existing location and camera checks."},
+ Timing:{what:"Clarify when the issue appears",why:"A check should happen under the relevant conditions.",how:"Add an approximate time, day or condition. This is an observation, not the submission time."}
+};
+export type Clarification={id:string;kind:string;what:string;why:string;how:string;state:"Requested"|"Answered"|"Closed";response?:unknown;reviewNote?:string};
+export function availableLocationFields(category:string){return category==="Roads & movement"?[...locationFields]:category==="Water & drainage"?["access","landmark","direction","note"] as const:["access","landmark","note"] as const}
+function object(raw:unknown){if(!raw||typeof raw!=="object"||Array.isArray(raw))throw Error("Check the additional details.");return raw as Record<string,unknown>}
+function short(raw:unknown,max:number){if(raw===undefined||raw===null||raw==="")return "";if(typeof raw!=="string"||raw.trim().length>max||/[\u0000-\u001f\u007f]/.test(raw))throw Error("Check the additional details.");return raw.trim()}
+export function parseContext(raw:unknown,category:string):ObservationContext{
+ if(raw===undefined||raw===null||raw==="")return {};if(typeof raw==="string"){if(raw.length>2500)throw Error("Check the additional details.");try{raw=JSON.parse(raw)}catch{throw Error("Check the additional details.")}}const value=object(raw),out:ObservationContext={};
+ if(Object.keys(value).some(k=>!["circumstance","circumstanceNote","location","schedule"].includes(k)))throw Error("Check the additional details.");
+ const circumstance=short(value.circumstance,60);if(circumstance){if(!(circumstances as readonly string[]).includes(circumstance))throw Error("Choose an observation circumstance.");out.circumstance=circumstance}
+ const note=short(value.circumstanceNote,240);if(note)out.circumstanceNote=note;
+ if(value.location){const loc=object(value.location),allowed=availableLocationFields(category);if(Object.keys(loc).some(k=>!(allowed as readonly string[]).includes(k)))throw Error("Check the location hints for this category.");for(const key of allowed){const text=short(loc[key],120);if(text){out.location??={};out.location[key]=text}}}
+ if(value.schedule){const schedule=object(value.schedule),pattern=short(schedule.pattern,60);if(!(patterns as readonly string[]).includes(pattern)||Object.keys(schedule).some(k=>!["pattern","days","from","to","note"].includes(k)))throw Error("Choose when the issue is observed.");out.schedule={pattern};
+  if(schedule.days!==undefined){if(!Array.isArray(schedule.days)||schedule.days.length>7||schedule.days.some(d=>!Number.isInteger(d)||d<0||d>6)||new Set(schedule.days).size!==schedule.days.length||pattern!=="Specific days"&&schedule.days.length)throw Error("Choose valid observation days.");if(schedule.days.length)out.schedule.days=schedule.days as number[]}
+  const from=short(schedule.from,5),to=short(schedule.to,5);if(from&&["Always","Not sure"].includes(pattern))throw Error("Choose an approximate time range. Overnight ranges are allowed.");if(!!from!==!!to||[from,to].some(t=>t&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(t))||from&&from===to)throw Error("Choose an approximate time range. Overnight ranges are allowed.");if(from){out.schedule.from=from;out.schedule.to=to}
+  const scheduleNote=short(schedule.note,160);if(scheduleNote)out.schedule.note=scheduleNote;
+ }return out;
+}
+export function readContext(raw:unknown,category:string){try{return parseContext(raw,category)}catch{return {}}}
+export function parseSectionDrafts(raw:unknown):SectionDraft[]{if(raw===undefined||raw===null||raw==="")return [];if(typeof raw==="string"){if(raw.length>2000)throw Error("Too many additional places.");try{raw=JSON.parse(raw)}catch{throw Error("Check each additional place.")}}if(!Array.isArray(raw)||raw.length>MAX_REPORT_SECTIONS-1)throw Error("Too many additional places.");return raw.map(v=>{const p=object(v);if(Object.keys(p).some(k=>!["lat","lng","description","photoIndex"].includes(k))||typeof p.lat!=="number"||typeof p.lng!=="number"||!Number.isFinite(p.lat)||!Number.isFinite(p.lng))throw Error("Check each additional place.");const description=short(p.description,180),photoIndex=p.photoIndex??null;if(photoIndex!==null&&(!Number.isInteger(photoIndex)||Number(photoIndex)<0||Number(photoIndex)>2))throw Error("Choose an available context photo.");return {lat:p.lat,lng:p.lng,description,photoIndex:photoIndex as number|null}})}
+export function sectionSummary(sections:Pick<ReportSection,"state"|"verification"|"deleted">[]){const active=sections.filter(s=>!s.deleted);return {total:active.length,fixed:active.filter(s=>s.state==="Fixed"&&s.verification==="Moderator verified").length}}
+export function suggestionState(status:string){return ({Reported:"Submitted","Under review":"Being considered",Assigned:"Planned",Resolved:"Implemented"} as Record<string,string>)[status]||"Submitted"}
+export function safeClarificationText(raw:unknown,max=300){const value=short(raw,max);if(/(?:passport|identity document|id card|personal (?:id|number)|apartment number|resident.?s name|phone number|email address|პირადობ|პასპორტ|პირადი ნომ|ბინის ნომ|მცხოვრების სახელ|ტელეფონის ნომ|ელფოსტის მისამ)/i.test(value)||/[\w.+-]+@[\w.-]+\.[a-z]{2,}/i.test(value))throw Error("Do not request identities, contact details or private home information.");return value}
+export function observationReminder(context:ObservationContext){return context.schedule?.pattern&&context.schedule.pattern!=="Not sure"?"Check under the conditions described by the author. One visit without seeing the issue does not establish a fix.":""}
+export function safeObservationTip(category:string,subcategory:string){if(subcategory==="Open manholes & uncovered pits")return "Stay away from the opening. Do not approach for a better photo.";if(subcategory==="Damaged poles & exposed wires")return "Do not touch or approach damaged wires.";if(subcategory==="Stray or aggressive dogs")return "Keep a safe distance from animals. Do not approach for a photo.";if(subcategory==="Blocked drains & flooding")return "Photograph from dry, safe ground. Do not enter the water.";if(subcategory==="Sidewalks, steps & ramps"||subcategory==="Blocked access & parking")return "From a safe place, show the remaining accessible passage.";if(category==="Roads & movement")return "Stay off the road. Photograph the damage and surroundings from a safe place.";return "Stay in a safe public place. Do not enter private or unsafe areas for evidence."}

@@ -1,0 +1,19 @@
+{
+  "status": "prepared_only_not_deployed",
+  "production_launch_allowed": false,
+  "required_runtime_secrets": ["ABUSE_SALT", "ADMIN_EMAIL", "MODERATOR_IDS", "RESPONDER_IDS"],
+  "optional_runtime_configuration": {"MAP_STYLE_PATH": "/maps/style.json", "GEOCODER_URL": "https://replace-with-approved-eu-geocoder.invalid/api/"},
+  "required_verified_gates": {
+    "eu_compute_and_processing_contract": false,
+    "eu_database_and_private_object_storage": false,
+    "eu_identity_and_edge_metadata_processing": false,
+    "client_identity_headers_stripped_and_trusted_auth_injected": false,
+    "administrator_hardware_key_or_passkey_policy": false,
+    "self_hosted_eu_maps_glyphs_and_search": false,
+    "photo_cpu_memory_and_concurrency_budget": false,
+    "encrypted_independent_backups_and_restore_drill": false,
+    "scheduled_retention_and_tombstone_aware_restore": false,
+    "external_monitoring_and_incident_contact": false
+  },
+  "notes": "Readiness checklist only. This file provisions nothing and asserts no compliance. Deploy only after the chosen operator verifies every gate. Keep the existing production Site untouched."
+}

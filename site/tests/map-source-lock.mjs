@@ -1,0 +1,5 @@
+import fs from 'node:fs';import {createHash} from 'node:crypto';import assert from 'node:assert/strict';
+const lock=JSON.parse(fs.readFileSync('config/map-source-lock.json','utf8'));for(const [file,sha]of Object.entries(lock.files))assert.equal(createHash('sha256').update(fs.readFileSync(file,'utf8').replaceAll('\r\n','\n')).digest('hex'),sha,file+' changed: review source dates, attribution, land/coast separation, occupation styling and independent 12-NM validation before accepting an update');
+assert.ok(lock.files['lib/geo/reporting-area.json']);assert.ok(lock.files['lib/geo/territorial-sea.json']);assert.ok(lock.files['lib/geo/display-line-source.json']);console.log('Passed reviewed geographic/source fingerprints; display changes cannot silently update reporting geography.');
+
+const source=fs.readFileSync('app/CommunityMap.tsx','utf8'),wire=source.match(/n\.addLayer\(\{id:"occupation-wire-symbols".*?\}\}\);/)?.[0];assert.ok(wire);assert.equal(createHash('sha256').update(wire).digest('hex'),lock.occupationStyleSha256,'Occupation-line styling changed: review the visual result before accepting the update');

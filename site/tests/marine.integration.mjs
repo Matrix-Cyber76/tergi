@@ -1,0 +1,12 @@
+import {localTestURL} from "./local-only.mjs";
+import assert from 'node:assert/strict';import {randomUUID,randomBytes,createHash} from 'node:crypto';import jpeg from 'jpeg-js';
+const base=localTestURL(5173);let cookie='',checks=0;
+async function call(route,body,status=200){const r=await fetch(base+'/api/v2/'+route,{method:body===undefined?'GET':'POST',headers:{Origin:base,...(body instanceof FormData?{}:body===undefined?{}:{'Content-Type':'application/json'}),Cookie:cookie},body:body===undefined?undefined:body instanceof FormData?body:JSON.stringify(body)});const cookies=r.headers.getSetCookie();if(cookies.length)cookie=cookies.map(c=>c.split(';')[0]).join('; ');const data=await r.json();assert.equal(r.status,status,JSON.stringify(data));checks++;return data;}
+await call('session');const challenge=await call('challenge',{});let nonce=0;while(!createHash('sha256').update(challenge.id+':'+nonce).digest('hex').startsWith('000'))nonce++;await new Promise(resolve=>setTimeout(resolve,800));
+const image=jpeg.encode({width:220,height:160,data:new Uint8Array(220*160*4).fill(140)},85).data;
+function form(lat,lng){const f=new FormData();for(const[k,v]of Object.entries({title:'Marine local fixture '+randomUUID(),description:'Synthetic local offshore reporting test. No real camera or GPS was used.',category:'Animals & environmental concerns',subcategory:'Other',place:'Black Sea · Georgian territorial waters',urgency:'Routine',requestKey:randomUUID(),recoveryToken:randomBytes(32).toString('hex'),lat,lng,gpsLat:lat,gpsLng:lng,gpsAccuracy:8,locationAt:Date.now(),capturedAt:Date.now(),photoTimes:JSON.stringify([Date.now()]),captureSource:'camera',privacyReviewed:'true',challengeId:challenge.id,nonce:String(nonce)}))f.set(k,String(v));f.set('photo',new Blob([image],{type:'image/jpeg'}),'synthetic-marine.jpg');return f;}
+await call('reports',form(42.15,41.1),400);
+const {report}=await call('reports',form(41.63,41.55),201);assert.equal(report.moderation,'Pending');assert.equal(report.municipality,'Unassigned');assert.equal(report.service,'');checks+=3;
+assert.equal(report.lat,41.63);assert.equal(report.lng,41.55);checks+=2;
+await call('action',{id:report.id,action:'delete-report',confirmed:true});
+console.log(JSON.stringify({passed:true,checks,scope:'Local synthetic offshore submission, outside-12-NM rejection, moderation queue and no invented municipality/service. Fixture withdrawn by its uploader.'},null,2));
